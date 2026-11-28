@@ -62,15 +62,29 @@ Result: exit 3, refusal recorded, "No CUDA device found, nvidia-smi is absent. N
 Command: python3 workers/stage2-structure/stage2.py --target BIO-001-EGFR-D3 --seq "<60 aa>" --mode mock --force-fail --out /tmp/cert-fail.json
 Result: exit 1, passed False.
 
-### Pytest and API smoke test
+### Pytest
 
-To be recorded here after the dependency install finishes. See Deviations.
+Command: .venv/bin/python -m pytest workers/stage1-linter/tests -q
+Result: 10 passed in 0.71s, exit 0.
+Stdlib fallback: python3 workers/stage1-linter/run_tests.py, 10 passed, 0 failed, 10 total.
+
+### API smoke test
+
+Command: .venv/bin/uvicorn apps.api.main:app --port 8001 --host 127.0.0.1, then python3 apps/api/smoke_test.py --base http://127.0.0.1:8001
+Result: SMOKE TEST PASSED, exit 0. Health ok, queue in-process. Targets ok, 3 listed in order BIO-001-EGFR-D3, BIO-002-SARSCOV2-S2, BIO-003-PCSK9. Submission ok, status stage3_mock_passed, id sub_fd1de9e42ec0, job log cpu-fast, gpu-cofold, gpu-md, Stage 2 and Stage 3 mock True. Get submission ok. Bad submission ok, status stage1_failed, failures GRAVY_OUT_OF_RANGE, CHARGE_TOO_HIGH, LOW_COMPLEXITY.
+Note: plain curl to localhost goes through the egress proxy and fails here. Use curl --noproxy '*' or Python urllib, which worked.
+
+### Preview
+
+Command: parsed apps/web-preview/index.html with Python html.parser
+Result: 1 html, 4 sections, 3 target cards, 1 leaderboard table with 4 rows, hero present. No backend needed.
 
 ## Deviations
 
 - Certificate signing bug found and fixed in the same run: the signature was first computed before passed and failures were added, so verify failed on a good cert. Fix: build_certificate now takes extra fields and signs after they are added. Re-test passed.
 - BIO-002 and BIO-003 hotspot lists are provisional. They need a PDB fetch and check before any real use.
-- Pytest and FastAPI install from PyPI was slow in this sandbox. See the pytest and API section above for the final result.
+- PyPI install was slow in this sandbox. The first pip run sat for 8 minutes with no output. A retry with --timeout 120 --retries 10 finished. Installed versions are fastapi 0.165.0, uvicorn 0.54.0, pydantic 2.14.4, PyYAML 6.0.4, pytest 9.2.0, httpx 0.29.0. requirements.txt now pins those versions.
+- The first nohup uvicorn start on port 8000 did not listen, log empty, cause not found. A tracked background uvicorn on port 8001 started clean and passed the smoke test. Localhost curl needs --noproxy '*' in this sandbox.
 
 ## Follow-ups for Phases 3 to 5
 
