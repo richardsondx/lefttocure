@@ -1,6 +1,6 @@
-# HANDOVER.md, LeftToCure Phases 1 to 4
+# HANDOVER.md, LeftToCure Phases 1 to 5
 
-Status: Phases 1 to 4 built locally. No push. No deploy. No Phase 5 work.
+Status: Phases 1 to 5 built locally. No push. No deploy. Project done locally.
 Brand: Tagline "Design proteins. Prove they work." See docs/BRAND.md.
 Bottleneck: Trust in a binder claim blocks the whole goal, so the linter and mock workers must reject bad inputs with exact reasons before any GPU claim.
 Novelty tier: Tier 1, a working local proof of the verification pipeline with deterministic mocks, not a new protein or a real GPU result.
@@ -19,6 +19,8 @@ Novelty tier: Tier 1, a working local proof of the verification pipeline with de
 - AGENT.md, full agent protocol, Phase 3 done, also served at GET /AGENT.md
 - apps/web, Phase 4 Next.js platform, 6 page groups, submit flow, inspector with SVG plots
 - apps/api/main.py, Phase 4 adds POST /lint, a pre-submit Stage 1 check that stores nothing
+- apps/api/wetlab.py and apps/api/main.py, Phase 5 wet lab batch manager, BLI and SPR ingestion, rate limits, budgets, anti-gaming rules
+- apps/web/app/wetlab/page.tsx, Phase 5 wet lab page, batches, manifests, results, Verified badges only with measured Kd and Tm
 - handover/stage1-package.md, First Principles ladder, 8 claims
 
 ## Contracts
@@ -197,7 +199,68 @@ What was built:
 - The Mol* fallback note first rendered only after JS ran, so curl missed it. Fix: MolViewer starts in the unavailable state, so the note is in the served HTML. Rebuilt and re-checked.
 - Builds are slow here, about 2.5 to 3.5 minutes each, mostly type checking and page generation.
 
+## Phase 5, wet lab batch manager and anti-gaming hardening
+
+Status: Built locally. No push. No deploy. Phases 1 to 5 done locally.
+
+Bottleneck: A wet lab slot is the scarcest resource, so batch selection must spend it on diverse designs and no result may claim Verified without measured Kd and Tm.
+Novelty tier: Tier 1, a working local proof with deterministic mocks and sample wet lab data, not a real lab integration.
+What it unblocks: A real lab partner can replace the sample ingestion with a signed webhook later.
+
+What was built:
+
+- apps/api/wetlab.py, pure functions: codon optimization with a fixed E. coli table, Levenshtein edit distance, diversity clustering, manifest building, wet lab goal check
+- apps/api/main.py, POST /wetlab/batches, GET /wetlab/batches, GET /wetlab/batches/{id}, GET /wetlab/batches/{id}/manifest, POST /wetlab/results, GET /wetlab/results, GET /wetlab/rejected-log, GET /budgets
+- apps/api/phase5_fixtures.py, 12 diverse passing sequences plus a near duplicate helper and failing sequence helper
+- apps/api/tests/test_phase5.py, 14 tests
+- tests/e2e_phase5.py, 25 step end to end loop on port 8004 with a temp database
+- apps/web/app/wetlab/page.tsx, batch list with CSV and JSON manifest links, wet lab results table, Verified badges only where measured Kd and Tm pass
+- apps/web/app/lib/api.ts, getBatches and getWetlabResults with sample fallback, wetlab field on submissions
+- apps/web/app/lib/pure.mjs, rankSubmissions puts Wet-Lab Verified first, statusLabel for wetlab_verified and wetlab_failed, SAMPLE_BATCHES and SAMPLE_RESULTS
+- apps/web/app/page.tsx, leaderboard wet lab column shows Verified with Kd when present
+- apps/web/components/ui.tsx, Wet lab nav link
+- AGENT.md and apps/web/README.md, one short Phase 5 section each
+- Limits: 10 submissions per key per hour, 3 GPU runs per key per hour, 5 submissions per contributor per day, near duplicate resubmit within 3 edits of a failed sequence fails with NEAR_DUPLICATE_RESUBMIT
+- Admin key: env LEFTOCURE_ADMIN_KEY, local test default test-admin-key, documented in AGENT.md. No real secret is in the repo.
+
+## Phase 5 commands run and results
+
+- Pytest Phase 5: .venv/bin/python -m pytest apps/api/tests/test_phase5.py -q, 14 passed in 6.92s, exit 0.
+- Full pytest: .venv/bin/python -m pytest workers/stage1-linter/tests apps/cli/tests apps/api/tests -q, 38 passed in 8.61s, exit 0. That is 10 old Stage 1 tests, 14 CLI and MCP tests, 14 Phase 5 tests.
+- E2E Phase 5: .venv/bin/python tests/e2e_phase5.py, 25 steps, all PASS, exit 0. API on port 8004, temp database. 3 diverse submits reached stage3_mock_passed, near duplicate failed with DUPLICATE_TOO_SIMILAR, batch had 3 entries not 4, CSV manifest had header plus 3 rows with DNA, result ingest without admin key was 401, passing BLI result promoted to wetlab_verified with a signed receipt and source sample, leaderboard order put Verified first, fourth GPU run was 429 RATE_LIMIT_GPU, budgets showed 0 GPU runs left, sixth daily submission was 429 DAILY_CAP_EXCEEDED.
+- E2E agent loop regression: .venv/bin/python tests/e2e_agent_loop.py, 18 steps, all PASS, exit 0.
+- Web tests: npm test in apps/web, 10 passed, 0 failed. That is 8 old tests plus 2 new Phase 5 tests.
+- Web build: npm run build in apps/web, exit 0. Routes: /, /submissions, /submissions/[id], /submit, /targets, /targets/[id], /wetlab. First Load JS 96 to 99 kB.
+- Live pages, API on 8001 with temp DB /tmp/ltc-p5.db, web on 3000: /wetlab 200, 12091 bytes, shows Batches, Wet lab results, No batches yet, No wet lab results yet, sample labels. Home 200, Wet lab nav link present.
+- Em dash check: grep for the em dash across the repo, excluding .git, .venv, node_modules, .next, and __pycache__, found none.
+
+## Phase 5 deviations
+
+- The e2e leaderboard step first failed. rankSubmissions scored a Verified submission the same as a Stage 3 mock pass, so the newest mock pass ranked first. Fix: rankSubmissions now scores wetlab_verified as 4, above Stage 3 mock pass at 3. Web tests now cover this. Re-test passed.
+- The GPU rate limit test first reused sequences from the batch test, which failed Stage 1 as duplicates before the GPU cap could trip. Fix: the fixtures now hold 12 diverse passing sequences, and the GPU test uses 4 that no earlier test used. Re-test passed.
+- The test file first used parents[2] for the repo root, which is apps, not the root, because the file sits one level deeper than main.py. Fix: parents[3]. Re-test passed.
+- The pkill used to stop the verify servers matched its own shell command line and killed the exec session. The ports were still clear after, so the servers did stop. No code change needed.
+
+## What remains before any real lab use
+
+- Fetch the 3 PDB files, record their SHA-256 values, and confirm the BIO-002 and BIO-003 hotspots against the structures.
+- Replace the mock Stage 2 and 3 workers with pinned Boltz-1, Chai-1, Rosetta, and OpenMM containers.
+- Replace the test admin key with a real secret, and point POST /wetlab/results at a signed webhook from a real lab partner.
+- Move the SQLite store to Postgres and the in-process queue to Redis before any public use.
+
 ## Follow-ups for Phase 5
+
+## Independent check, Phase 4, Nov 28, 03:54 EST
+
+- Moon re-ran pytest: 24 passed in 4.89s, exit 0.
+- Moon re-ran web tests: 8 passed, 0 failed.
+- Moon started the API on 8001 and the web app on 3000 from the built output, no rebuild.
+- Pages checked: home 200, targets 200, target detail 200, submissions 200, submit 200.
+- Home has the tagline, Live leaderboard, all 3 targets, and Mock labels.
+- Target page has the Epitope contact diagram and the note No PDB file is present.
+- POST /lint passed the 60 aa sequence, GRAVY -0.865, charge -3.0.
+- POST /submissions returned stage3_mock_passed, with mock in each job log entry.
+- Servers stopped clean after the check.
 
 - Phase 5: wet lab batch export, BLI and SPR ingestion, rate limits, anti-gaming hardening.
 - Before any real claim: fetch the 3 PDB files, record their SHA-256 values, and confirm the BIO-002 and BIO-003 hotspots against the structures.
