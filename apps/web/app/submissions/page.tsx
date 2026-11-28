@@ -20,6 +20,8 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
         <label className="text-sm">Status <select name="status" defaultValue={statusFilter} className="rounded border border-slate-300 px-2 py-1">
           <option value="">All statuses</option>
           <option value="stage3_mock_passed">Stage 3 mock pass</option>
+          <option value="wetlab_verified">Wet-Lab Verified</option>
+          <option value="wetlab_failed">Wet lab fail</option>
           <option value="stage1_failed">Stage 1 fail</option>
           <option value="stage2_mock_failed">Stage 2 mock fail</option>
           <option value="stage3_mock_failed">Stage 3 mock fail</option>

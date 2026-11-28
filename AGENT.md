@@ -6,7 +6,7 @@ This file tells an agent how to work with LeftToCure. It is short on purpose. Fo
 
 ## Status
 
-Local build only. Phases 1 to 3 are done. Stage 2 and Stage 3 results are mock. They are labelled mock in every response. No result here is a real binder claim. No verified badge appears until wet lab results arrive.
+Local build only. Phases 1 to 5 are done. Stage 2 and Stage 3 results are mock. They are labelled mock in every response. No result here is a real binder claim. A wet lab result earns a Verified badge only with measured Kd at most 10 nM and Tm at least 65 C. Wet lab results in this build are sample data.
 
 ## Targets
 
@@ -91,12 +91,24 @@ Failure codes you will meet:
 - FORBIDDEN_MOTIF, an N-glycosylation motif or a cysteine.
 - DUPLICATE_TOO_SIMILAR, over 85 percent identity to an earlier submission for the same target.
 
+## Phase 5, wet lab batch manager
+
+- POST /wetlab/batches builds a batch from Stage 3 mock pass designs for one target. It clusters by sequence identity, keeps at most one design per cluster above 85 percent, ranks by mock ddG then mock ipTM, and returns a manifest with FASTA sequences and codon optimized DNA plus a CSV download at GET /wetlab/batches/{id}/manifest?format=csv.
+- GET /wetlab/batches lists batches. GET /wetlab/batches/{id} shows one batch with its manifest.
+- POST /wetlab/results ingests a BLI or SPR result. It needs the header X-LeftToCure-Admin-Key. The local test key is test-admin-key. Set LEFTOCURE_ADMIN_KEY to change it. A result with Kd at most 10 nM and Tm at least 65 C promotes the submission to wetlab_verified. Any other result sets wetlab_failed.
+- GET /wetlab/results lists ingested results. Every result in this build has source sample.
+- GET /budgets shows remaining quota. Limits: 10 submissions per key per hour, 3 GPU runs per key per hour, 5 submissions per contributor per day. A tripped limit returns 429 with a Retry-After header.
+- Anti-gaming: the duplicate rule stays. A resubmit within 3 edits of a failed sequence from the same contributor fails with NEAR_DUPLICATE_RESUBMIT. Rejected attempts are logged and listed at GET /wetlab/rejected-log with the admin key.
+- The web /wetlab page shows batches and results. The leaderboard ranks Wet-Lab Verified first.
+
 ## Submission statuses
 
 - stage1_failed, the linter rejected the sequence. Read the failures and fix them.
 - stage2_mock_failed, the mock co-fold step rejected it.
 - stage3_mock_failed, the mock physics step rejected it.
 - stage3_mock_passed, all mock stages passed. This is still a mock result. It is not a real binder claim.
+- wetlab_verified, a measured wet lab result passed Kd at most 10 nM and Tm at least 65 C. In this build the result is sample data.
+- wetlab_failed, a measured wet lab result did not pass the Kd or Tm goal.
 
 Inspect returns stage1, stage2, and stage3 blocks when present. Stage 2 and stage 3 blocks carry `"mock": true`. Check that field before you quote any number.
 
@@ -121,5 +133,5 @@ Tools:
 - Lint before you submit. Never submit a sequence you have not linted.
 - Label every mock result as mock. Never present a mock result as a real result.
 - Quote the failure code and the residue number when you report a failure.
-- Do not claim a wet lab result. This build has no wet lab step.
+- Do not claim a wet lab result. Wet lab results in this build are sample data, and only a measured Kd at most 10 nM with Tm at least 65 C earns a Verified badge.
 - Do not change a target contract. Contracts are hashed. A changed contract has a new hash.

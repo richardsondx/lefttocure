@@ -8,6 +8,7 @@ export function Nav() {
         <nav className="flex flex-wrap gap-4 text-sm">
           <Link className="text-slate-300 hover:text-white" href="/targets">Targets</Link>
           <Link className="text-slate-300 hover:text-white" href="/submissions">Submissions</Link>
+          <Link className="text-slate-300 hover:text-white" href="/wetlab">Wet lab</Link>
           <Link className="text-slate-300 hover:text-white" href="/submit">Submit</Link>
           <Link className="text-slate-300 hover:text-white" href="/#proof">How proof works</Link>
         </nav>

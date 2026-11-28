@@ -45,7 +45,7 @@ export default async function Home() {
                 <td className="p-3">{s.contributor} {!live ? <SampleBadge /> : null}</td>
                 <td className="p-3 font-data">{s.target_id}</td>
                 <td className="p-3"><Link className="text-indigo-600 underline" href={`/submissions/${s.submission_id}`}>{statusLabel(s.status)}</Link> {s.stage2 || s.stage3 ? <MockBadge /> : null}</td>
-                <td className="p-3">Not yet</td>
+                <td className="p-3">{s.status === "wetlab_verified" && s.wetlab ? <span className="font-bold text-emerald-600">Verified, Kd {s.wetlab.kd_nM} nM {s.wetlab.source === "sample" ? "(sample)" : ""}</span> : "Not yet"}</td>
               </tr>
             ))}
             {ranked.length === 0 ? <tr><td className="p-3" colSpan={5}>No submissions yet. Be the first to submit.</td></tr> : null}

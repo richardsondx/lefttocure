@@ -33,6 +33,14 @@ Open http://127.0.0.1:3000. Set NEXT_PUBLIC_LEFTOCURE_API_URL to point at anothe
 - `/submissions` audit table with target and status filters
 - `/submissions/[id]` inspector, Stage 1 metrics, Stage 2 and 3 mock plots, failures with residues
 - `/submit` 5 step flow, paste or upload FASTA, pick target, declare, lint, submit
+- `/wetlab` batch list with manifest downloads, wet lab results, Verified badges only where measured Kd and Tm pass
+
+## Phase 5, wet lab
+
+- Batches pick diverse Stage 3 mock pass designs, one per cluster above 85 percent identity.
+- Results arrive through POST /wetlab/results with an admin key. A result is sample data in this build.
+- The leaderboard ranks Wet-Lab Verified first. No badge appears without measured Kd at most 10 nM and Tm at least 65 C.
+- Rate limits: 10 submissions and 3 GPU runs per key per hour, 5 submissions per contributor per day. See GET /budgets.
 
 ## Honesty rules
 

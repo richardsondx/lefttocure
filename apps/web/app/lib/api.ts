@@ -1,9 +1,9 @@
 export const API_URL =
   process.env.NEXT_PUBLIC_LEFTOCURE_API_URL || "http://127.0.0.1:8001";
 
-import { parseFasta, statusLabel, isWetlabVerified, rankSubmissions, barWidth, SAMPLE_TARGETS, SAMPLE_SUBMISSIONS } from "./pure.mjs";
+import { parseFasta, statusLabel, isWetlabVerified, rankSubmissions, barWidth, SAMPLE_TARGETS, SAMPLE_SUBMISSIONS, SAMPLE_BATCHES, SAMPLE_RESULTS } from "./pure.mjs";
 
-export { parseFasta, statusLabel, isWetlabVerified, rankSubmissions, barWidth, SAMPLE_TARGETS, SAMPLE_SUBMISSIONS };
+export { parseFasta, statusLabel, isWetlabVerified, rankSubmissions, barWidth, SAMPLE_TARGETS, SAMPLE_SUBMISSIONS, SAMPLE_BATCHES, SAMPLE_RESULTS };
 
 export type Failure = {
   code: string;
@@ -50,12 +50,37 @@ export type SubmissionSummary = {
   status: string;
 };
 
+export type WetlabResult = {
+  result_id: string;
+  submission_id: string;
+  kd_nM: number;
+  kon: number;
+  koff: number;
+  tm_c: number;
+  expression_yield: number;
+  method: string;
+  lab: string;
+  received_at: string;
+  source: string;
+};
+
+export type Batch = {
+  batch_id: string;
+  target_id: string;
+  created_at: string;
+  status: string;
+  entry_count: number;
+  source: string;
+  entries?: { rank: number; submission_id: string; target_id: string; sequence: string; dna: string; rosetta_ddg_kcal_per_mol: number; iptm: number }[];
+};
+
 export type Submission = SubmissionSummary & {
   sequence: string;
   stage1: Stage1;
   stage2: StageResult;
   stage3: StageResult;
   job_log: { queue: string; stage: string; mode: string }[];
+  wetlab?: WetlabResult | null;
 };
 
 async function fetchJson(path: string): Promise<unknown> {
@@ -108,5 +133,23 @@ export async function getSubmission(id: string): Promise<{ data: Submission | nu
     return { data, live: true };
   } catch {
     return { data: null, live: false };
+  }
+}
+
+export async function getBatches(): Promise<{ data: Batch[]; live: boolean }> {
+  try {
+    const data = (await fetchJson("/wetlab/batches")) as Batch[];
+    return { data, live: true };
+  } catch {
+    return { data: SAMPLE_BATCHES, live: false };
+  }
+}
+
+export async function getWetlabResults(): Promise<{ data: WetlabResult[]; live: boolean }> {
+  try {
+    const data = (await fetchJson("/wetlab/results")) as WetlabResult[];
+    return { data, live: true };
+  } catch {
+    return { data: SAMPLE_RESULTS, live: false };
   }
 }

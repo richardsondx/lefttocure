@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseFasta, statusLabel, isWetlabVerified, rankSubmissions, barWidth, SAMPLE_TARGETS, SAMPLE_SUBMISSIONS } from "../app/lib/pure.mjs";
+import { parseFasta, statusLabel, isWetlabVerified, rankSubmissions, barWidth, SAMPLE_TARGETS, SAMPLE_SUBMISSIONS, SAMPLE_BATCHES, SAMPLE_RESULTS } from "../app/lib/pure.mjs";
 
 test("parseFasta strips the header and whitespace", () => {
   assert.equal(parseFasta(">design 1\nAEKQ STD\nQGSA"), "AEKQSTDQGSA");
@@ -14,6 +14,23 @@ test("statusLabel names mock stages plainly", () => {
   assert.equal(statusLabel("stage3_mock_passed"), "Stage 3 mock pass");
   assert.equal(statusLabel("stage1_failed"), "Stage 1 fail");
   assert.equal(statusLabel("stage2_mock_failed"), "Stage 2 mock fail");
+  assert.equal(statusLabel("wetlab_verified"), "Wet-Lab Verified");
+  assert.equal(statusLabel("wetlab_failed"), "Wet lab fail");
+});
+
+test("rankSubmissions puts Wet-Lab Verified first", () => {
+  const verified = { ...SAMPLE_SUBMISSIONS[0], status: "wetlab_verified" };
+  const ranked = rankSubmissions([SAMPLE_SUBMISSIONS[0], verified, SAMPLE_SUBMISSIONS[1]]);
+  assert.equal(ranked[0].status, "wetlab_verified");
+  assert.equal(ranked[0].submission_id, "sample-001");
+});
+
+test("sample batches and results carry the sample label", () => {
+  assert.equal(SAMPLE_BATCHES.length, 1);
+  assert.equal(SAMPLE_BATCHES[0].source, "sample");
+  assert.equal(SAMPLE_RESULTS.length, 1);
+  assert.equal(SAMPLE_RESULTS[0].source, "sample");
+  assert.equal(SAMPLE_RESULTS[0].kd_nM <= 10 && SAMPLE_RESULTS[0].tm_c >= 65, true);
 });
 
 test("isWetlabVerified is false for every mock status", () => {
