@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lefttocure-cli"
+version = "0.2.0"
+description = "LeftToCure agent CLI"
+requires-python = ">=3.10"
+
+[project.scripts]
+lefttocure = "lefttocure:main"
+
+[tool.setuptools]
+py-modules = ["lefttocure"]

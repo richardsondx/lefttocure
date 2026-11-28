@@ -1,4 +1,4 @@
-"""LeftToCure control plane, Phases 1 and 2 only.
+"""LeftToCure control plane, Phases 1 to 3.
 
 FastAPI app with a SQLite fallback store. Postgres schema lives in
 infra/postgres/schema.sql for production use. Redis is optional:
@@ -6,6 +6,7 @@ if REDIS_URL is set and the redis package is present, the queue
 backend is named redis, else the queue is in-process. Either way,
 jobs move cpu-fast to gpu-cofold to gpu-md in order, in mock mode.
 No real GPU work runs in this build.
+Phase 3 adds GET /AGENT.md, the machine readable agent protocol.
 """
 import json
 import os
@@ -16,6 +17,7 @@ import uuid
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,11 +27,11 @@ sys.path.insert(0, str(ROOT / "workers" / "stage1-linter"))
 from linter import lint_sequence  # noqa: E402
 from target_contract import load_all_contracts  # noqa: E402
 
-app = FastAPI(title="LeftToCure API", version="0.1.0")
+app = FastAPI(title="LeftToCure API", version="0.2.0")
 CONTRACTS = load_all_contracts(ROOT / "packages" / "targets")
 DATA_DIR = ROOT / "apps" / "api" / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
-DB_PATH = DATA_DIR / "lefttocure.db"
+DB_PATH = Path(os.environ.get("LEFTOCURE_DB_PATH", DATA_DIR / "lefttocure.db"))
 
 QUEUE_BACKEND = "in-process"
 if os.environ.get("REDIS_URL"):
@@ -81,6 +83,12 @@ def public_target(c):
 @app.get("/health")
 def health():
     return {"status": "ok", "queue_backend": QUEUE_BACKEND, "targets": len(CONTRACTS), "mode": "mock"}
+
+
+@app.get("/AGENT.md", response_class=PlainTextResponse)
+def agent_md():
+    path = ROOT / "AGENT.md"
+    return PlainTextResponse(path.read_text(encoding="utf-8"))
 
 
 @app.get("/targets")

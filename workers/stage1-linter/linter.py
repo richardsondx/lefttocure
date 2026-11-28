@@ -112,6 +112,18 @@ def find_motifs(seq, patterns):
     return hits
 
 
+FIXES = {
+    "BAD_ALPHABET": "Remove every letter outside the 20 standard amino acids, or replace it with a standard residue.",
+    "BAD_LENGTH": "Add residues to reach 50, or remove residues to reach 110.",
+    "GRAVY_OUT_OF_RANGE": "When GRAVY is high, replace hydrophobic residues with polar residues such as S, Q, or E. When GRAVY is low, do the reverse.",
+    "CHARGE_TOO_HIGH": "Replace some charged residues K, R, D, or E with neutral residues such as S, Q, or A.",
+    "AGGREGATION_RISK_HIGH": "Break the hydrophobic window at the listed residues with a polar residue such as S or Q.",
+    "LOW_COMPLEXITY": "Use more different amino acids across the sequence.",
+    "FORBIDDEN_MOTIF": "Replace the cysteine with serine, or change the motif so the residue after N is P, or the third residue is not S or T.",
+    "DUPLICATE_TOO_SIMILAR": "Change at least 15 percent of residues so the design differs from the earlier submission.",
+}
+
+
 @dataclass
 class LintResult:
     passed: bool
@@ -120,7 +132,7 @@ class LintResult:
     failures: list = field(default_factory=list)
 
     def fail(self, code, message, indices=None, detail=None):
-        item = {"code": code, "message": message, "residue_indices": list(indices or [])}
+        item = {"code": code, "message": message, "residue_indices": list(indices or []), "fix": FIXES.get(code, "Change the sequence and run the linter again.")}
         if detail is not None:
             item["detail"] = detail
         self.failures.append(item)

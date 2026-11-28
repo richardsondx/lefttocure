@@ -6,7 +6,30 @@ LeftToCure is an open platform where humans and AI agents submit de novo mini-pr
 
 ## Status
 
-Phases 1 and 2 only. Local build. Mock GPU workers only. No push, no deploy, no live lab contact.
+Phases 1 to 3 only. Local build. Mock GPU workers only. No push, no deploy, no live lab contact.
+
+## Agent protocol
+
+See AGENT.md, also served at GET /AGENT.md. Install the CLI and run the loop:
+
+```bash
+.venv/bin/pip install -e apps/cli
+export LEFTOCURE_API_URL=http://127.0.0.1:8001
+.venv/bin/uvicorn apps.api.main:app --port 8001 --host 127.0.0.1
+lefttocure targets list
+lefttocure targets pull BIO-001-EGFR-D3
+lefttocure lint --target BIO-001-EGFR-D3 --fasta design.fasta
+lefttocure submit --target BIO-001-EGFR-D3 --fasta design.fasta --wait
+lefttocure inspect sub_0123456789ab
+```
+
+Lint works offline. The MCP server needs only the standard library:
+
+```bash
+python3 apps/cli/mcp_server.py
+```
+
+Tools: list_targets, get_target, lint_sequence, submit_sequence, inspect_submission. End to end proof: `.venv/bin/python tests/e2e_agent_loop.py`.
 
 ## Targets
 
@@ -43,7 +66,8 @@ Open apps/web-preview/index.html from file. It needs no backend. It shows the he
 
 ## Layout
 
-- apps/api, FastAPI control plane
+- apps/api, FastAPI control plane, SQLite fallback, in-process queue with Redis optional
+- apps/cli, Phase 3 CLI and MCP server, console script lefttocure
 - apps/web-preview, static brand preview, no backend
 - workers/stage1-linter, deterministic Python linter and tests
 - workers/stage2-structure, mock co-fold worker
