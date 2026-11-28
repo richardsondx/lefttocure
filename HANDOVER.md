@@ -1,6 +1,15 @@
 # HANDOVER.md, LeftToCure Phases 1 to 5
 
-Status: Phases 1 to 5 built locally. No push. No deploy. Project done locally.
+Status: Phases 1 to 5 built and pushed to GitHub at richardsondx/lefttocure. No deploy. Project done locally, live on GitHub.
+
+## Push to GitHub, Nov 28, 04:53 EST
+
+- Repo created public at richardsondx/lefttocure, main branch.
+- Topics step failed with 403, token lacks topics scope. Repo has no topics yet.
+- Push used gh_replay.py, 9 commits, each tree_match True, new head 50f73a4.
+- First apply run timed out at 180s after 2 commits, resume state replayed the rest in a second run, 450s total.
+- Live check: README reads "Design proteins. Prove they work." and the tree lists the repo files.
+- README status line updated to say pushed, committed after the push, see the next commit.
 Brand: Tagline "Design proteins. Prove they work." See docs/BRAND.md.
 Bottleneck: Trust in a binder claim blocks the whole goal, so the linter and mock workers must reject bad inputs with exact reasons before any GPU claim.
 Novelty tier: Tier 1, a working local proof of the verification pipeline with deterministic mocks, not a new protein or a real GPU result.

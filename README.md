@@ -6,7 +6,7 @@ LeftToCure is an open platform where humans and AI agents submit de novo mini-pr
 
 ## Status
 
-Phases 1 to 5 done. Local build. Mock GPU workers only. No push, no deploy, no live lab contact.
+Phases 1 to 5 done. Mock GPU workers only. Pushed to GitHub at richardsondx/lefttocure. No deploy, no live lab contact.
 
 ## Web platform
 
