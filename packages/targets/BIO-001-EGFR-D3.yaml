@@ -1,0 +1,43 @@
+# LeftToCure target contract BIO-001
+# Status: local build only. PDB file was not fetched in this build.
+# The pdb_file_sha256 field stays empty until a live fetch is allowed.
+target_id: BIO-001-EGFR-D3
+name: EGFR Domain III Antagonist
+area: Oncology
+pdb_source:
+  pdb_id: 1IVO
+  chain: A
+  residue_range: null
+  pdb_file_sha256: null
+  fetch_status: not-fetched-local-build
+epitope_hotspots:
+  - A:Q384
+  - A:Q408
+  - A:H409
+  - A:K443
+  - A:Y446
+constraints:
+  min_length: 50
+  max_length: 110
+  forbidden_motifs:
+    - "N[^P][ST]"
+    - "C"
+  gravy_range: [-0.95, 0.05]
+  max_charge_abs_ph74: 8.0
+  max_agg_risk: 38.0
+  min_complexity: 2.5
+  max_identity: 0.85
+  min_plddt: 85.0
+  min_iptm: 0.80
+  max_pae_interaction_angstrom: 5.0
+  max_sc_rmsd: 1.5
+  max_rosetta_ddg_kcal: -12.0
+  min_delta_sasa_a2: 1150
+  min_interface_hbonds: 5
+  max_buns: 2
+  max_md_rmsd_20ns_angstrom: 2.5
+wetlab_goal:
+  kd_nM_max: 10.0
+  tm_c_min: 65.0
+novelty_rule: Reject sequences with more than 85 percent identity to an earlier submission for the same target.
+version: 1

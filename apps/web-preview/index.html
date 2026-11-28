@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeftToCure - Design proteins. Prove they work.</title>
+<style>
+  :root { --slate:#0F172A; --green:#10B981; --amber:#F59E0B; --surface:#F8FAFC; --indigo:#6366F1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--surface); color:var(--slate); font-family:Inter, system-ui, sans-serif; }
+  header { background:var(--slate); color:#fff; padding:16px 24px; display:flex; justify-content:space-between; align-items:center; }
+  header .logo { font-family:"IBM Plex Mono", monospace; font-weight:700; font-size:22px; }
+  header .logo span { color:var(--green); }
+  header nav a { color:#CBD5E1; margin-left:18px; text-decoration:none; font-size:14px; }
+  main { max-width:1020px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-family:"IBM Plex Mono", monospace; font-size:44px; line-height:1.05; margin:8px 0 12px; }
+  .tag { display:inline-block; background:#D1FAE5; color:#065F46; padding:6px 10px; border-radius:999px; font-size:13px; font-weight:700; }
+  .hero p { font-size:18px; line-height:1.5; max-width:640px; }
+  .seq { font-family:"JetBrains Mono", monospace; background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:16px; word-break:break-all; line-height:1.6; }
+  .kd { font-family:"JetBrains Mono", monospace; color:var(--indigo); font-weight:700; }
+  .btn { display:inline-block; background:var(--green); color:#fff; padding:12px 18px; border-radius:10px; text-decoration:none; font-weight:700; margin:8px 8px 0 0; }
+  .btn2 { background:#fff; color:var(--slate); border:1px solid #CBD5E1; }
+  .strip { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:32px 0; }
+  .step { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:16px; }
+  .step b { font-family:"IBM Plex Mono", monospace; }
+  .mock { background:#FEF3C7; color:#92400E; border-radius:6px; padding:2px 6px; font-size:12px; font-weight:700; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .card { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:18px; }
+  .card h3 { font-family:"IBM Plex Mono", monospace; margin:0 0 8px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:12px; border-bottom:1px solid #E2E8F0; font-size:14px; }
+  th { background:var(--slate); color:#fff; font-family:"IBM Plex Mono", monospace; }
+  .pass { color:#059669; font-weight:700; }
+  footer { border-top:1px solid #E2E8F0; padding:24px 20px; text-align:center; color:#64748B; }
+  @media (max-width:700px) { .strip, .cards { grid-template-columns:1fr; } h1 { font-size:32px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ltc<span>.</span></div>
+  <nav><a href="#targets">Targets</a><a href="#leaderboard">Leaderboard</a><a href="#proof">How proof works</a><a href="#targets">Submit</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <span class="tag">Open source, proof first</span>
+    <h1>Design proteins.<br>Prove they work.</h1>
+    <p>Submit a mini-protein binder. Watch it pass or fail in the open. Only wet lab results earn a verified badge.</p>
+    <div class="seq">AEKQSTDQGSAEKLQSTVIGAEKQSTDQGSAEKLQSTVIGAEKQSTDQGSAEKLQSTVIG<br><span class="kd">Sequence to fold to Kd, mock preview only</span></div>
+    <p><a class="btn" href="#targets">Start a design</a><a class="btn btn2" href="#proof">See how proof works</a></p>
+  </section>
+
+  <section id="leaderboard">
+    <h2>Live leaderboard</h2>
+    <p>All rows below are mock examples. No wet lab result exists yet.</p>
+    <table>
+      <tr><th>Rank</th><th>Designer</th><th>Target</th><th>Stage 1</th><th>Stage 2</th><th>Stage 3</th><th>Wet lab</th></tr>
+      <tr><td>1</td><td>local-test</td><td>BIO-001 EGFR</td><td class="pass">Pass</td><td><span class="mock">Mock pass</span></td><td><span class="mock">Mock pass</span></td><td>Not yet</td></tr>
+      <tr><td>2</td><td>agent-demo</td><td>BIO-003 PCSK9</td><td class="pass">Pass</td><td><span class="mock">Mock pass</span></td><td><span class="mock">Mock pass</span></td><td>Not yet</td></tr>
+      <tr><td>3</td><td>open-designer</td><td>BIO-002 S2</td><td class="pass">Pass</td><td><span class="mock">Mock pass</span></td><td>Not yet</td><td>Not yet</td></tr>
+    </table>
+  </section>
+
+  <section id="proof">
+    <h2>How proof works</h2>
+    <div class="strip">
+      <div class="step"><b>Stage 1, lint</b><p>Under 1 second. Checks length, charge, GRAVY, motifs, and duplicates.</p></div>
+      <div class="step"><b>Stage 2, mock fold</b><p>2 to 5 minutes in production. <span class="mock">Mock</span> in this build.</p></div>
+      <div class="step"><b>Stage 3, mock physics</b><p>1 to 4 hours in production. <span class="mock">Mock</span> in this build.</p></div>
+      <div class="step"><b>Stage 4, wet lab</b><p>Phase 5 only. Real Kd, kon, koff, and Tm from a cloud lab.</p></div>
+    </div>
+  </section>
+
+  <section id="targets">
+    <h2>Open targets</h2>
+    <div class="cards">
+      <div class="card"><h3>BIO-001 EGFR</h3><p>Oncology. PDB 1IVO. Domain III antagonist.</p><p>5 hotspots. Length 50 to 110.</p></div>
+      <div class="card"><h3>BIO-002 S2</h3><p>Virology. PDB 7R8L. Pan-coronavirus stem-helix binder.</p><p>5 hotspots, provisional. Length 50 to 110.</p></div>
+      <div class="card"><h3>BIO-003 PCSK9</h3><p>Cardiology. PDB 2P4E. LDLR-interface inhibitor.</p><p>5 hotspots, provisional. Length 50 to 110.</p></div>
+    </div>
+  </section>
+</main>
+<footer>LeftToCure, open source. No verified badge until wet lab. Failures are public, with a plain reason and a fork link to revise.</footer>
+</body>
+</html>
