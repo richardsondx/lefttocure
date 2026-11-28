@@ -7,6 +7,7 @@ backend is named redis, else the queue is in-process. Either way,
 jobs move cpu-fast to gpu-cofold to gpu-md in order, in mock mode.
 No real GPU work runs in this build.
 Phase 3 adds GET /AGENT.md, the machine readable agent protocol.
+Phase 4 adds POST /lint, a pre-submit Stage 1 check that stores nothing.
 """
 import json
 import os
@@ -101,6 +102,15 @@ def get_target(target_id: str):
     if target_id not in CONTRACTS:
         raise HTTPException(status_code=404, detail="Unknown target")
     return public_target(CONTRACTS[target_id])
+
+
+@app.post("/lint")
+def lint_only(body: SubmissionIn):
+    if body.target_id not in CONTRACTS:
+        raise HTTPException(status_code=404, detail="Unknown target")
+    seq = body.sequence.strip().upper()
+    result = lint_sequence(seq, CONTRACTS[body.target_id])
+    return {"target_id": body.target_id, "passed": result.passed, "metrics": result.metrics, "failures": result.failures}
 
 
 @app.post("/submissions", status_code=201)
