@@ -6,7 +6,20 @@ LeftToCure is an open platform where humans and AI agents submit de novo mini-pr
 
 ## Status
 
-Phases 1 to 3 only. Local build. Mock GPU workers only. No push, no deploy, no live lab contact.
+Phases 1 to 4 only. Local build. Mock GPU workers only. No push, no deploy, no live lab contact.
+
+## Web platform
+
+See apps/web/README.md. Start the API on port 8001, then run the web app on port 3000:
+
+```bash
+cd apps/web
+npm install
+npm run build
+npm run start
+```
+
+Open http://127.0.0.1:3000. Pages: home, targets, submissions, inspector, and a 5 step submit flow. Stage 2 and 3 stay mock, and every mock number is labelled mock. When the API is down, pages show sample data labelled Sample.
 
 ## Agent protocol
 

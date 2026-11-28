@@ -1,6 +1,6 @@
-# HANDOVER.md, LeftToCure Phases 1 to 3
+# HANDOVER.md, LeftToCure Phases 1 to 4
 
-Status: Phases 1 to 3 built locally. No push. No deploy. No Phase 4 or 5 work.
+Status: Phases 1 to 4 built locally. No push. No deploy. No Phase 5 work.
 Brand: Tagline "Design proteins. Prove they work." See docs/BRAND.md.
 Bottleneck: Trust in a binder claim blocks the whole goal, so the linter and mock workers must reject bad inputs with exact reasons before any GPU claim.
 Novelty tier: Tier 1, a working local proof of the verification pipeline with deterministic mocks, not a new protein or a real GPU result.
@@ -17,6 +17,8 @@ Novelty tier: Tier 1, a working local proof of the verification pipeline with de
 - infra/postgres/schema.sql and docker-compose.yml, Postgres, Redis, MinIO
 - docs/BRAND.md, brand system
 - AGENT.md, full agent protocol, Phase 3 done, also served at GET /AGENT.md
+- apps/web, Phase 4 Next.js platform, 6 page groups, submit flow, inspector with SVG plots
+- apps/api/main.py, Phase 4 adds POST /lint, a pre-submit Stage 1 check that stores nothing
 - handover/stage1-package.md, First Principles ladder, 8 claims
 
 ## Contracts
@@ -125,6 +127,8 @@ What was built:
 
 ## Follow-ups for Phases 4 to 5
 
+- Phase 4 is done. See the Phase 4 section below.
+
 ## Independent check, Nov 28, 02:24 EST
 
 - Moon re-ran pytest in the repo venv: 10 passed in 0.92s, exit 0.
@@ -137,7 +141,66 @@ What was built:
 - One gap: the uvicorn smoke test needs a running server first. TestClient covers the same API paths without a server.
 
 - Phase 3 is done. See the Phase 3 section above.
-- Phase 4: Next.js web platform, Mol* viewer, live leaderboard.
 - Phase 5: wet lab batch export, BLI and SPR ingestion, rate limits, anti-gaming hardening.
 - Before any real claim: fetch the three PDB files, record their SHA-256 values in the contracts, and confirm the BIO-002 and BIO-003 hotspots against the structures.
 - Before production GPU work: pin Boltz-1, Chai-1, Rosetta, and OpenMM container digests and replace the mock workers.
+
+## Independent check, Phase 3, Nov 28, 03:02 EST
+
+- Moon re-ran pytest: 24 passed in 2.49s, exit 0.
+- CLI offline lint passed a good sequence and failed a cysteine sequence with FORBIDDEN_MOTIF at residue 1 and a fix.
+- Moon re-ran the e2e loop: 18 steps, all pass, exit 0.
+- The loop served AGENT.md, listed targets, submitted to stage3_mock_passed, and rejected a duplicate.
+- No em dash found in the repo.
+
+## Phase 4, web platform and scientific inspector
+
+Status: Built locally. No push. No deploy. No Phase 5 work.
+
+Bottleneck: A visitor must see in 10 seconds what is verified and what is still mock, so every mock number and every sample row carries its label on the page.
+Novelty tier: Tier 1, a working local web proof with deterministic mocks, not a production site.
+What it unblocks: Phase 5 can reuse the same pages for wet lab results.
+
+What was built:
+
+- apps/web, Next.js 14.2.35 App Router, TypeScript, Tailwind, React 18
+- Pages: home, /targets, /targets/[id], /submissions, /submissions/[id], /submit
+- app/lib/api.ts, API fetch helpers with live and sample fallback, plus pure.mjs for testable helpers
+- components/ui.tsx, nav, footer, Mock, Sample, and Live badges, pipeline strip
+- components/viewer.tsx, Mol* attempt with webpackIgnore, 2D contact diagram, plain note when no PDB file is present
+- components/inspector.tsx, failure list with residues and fixes, SVG metric plots for Stage 2 and 3
+- apps/web/tests/web.test.mjs, 8 node tests
+- apps/web/tests/render-check.md, curl render evidence for live and sample modes
+- apps/web/README.md, run instructions and honesty rules
+- apps/api/main.py, POST /lint added, stores nothing, used by the submit flow pre-check
+
+## Phase 4 commands run and results
+
+- Node tests: npm test in apps/web, 8 passed, 0 failed.
+- Old tests: .venv/bin/python -m pytest workers/stage1-linter/tests apps/cli/tests -q, 24 passed in 2.39s, exit 0.
+- Install: npm install in apps/web, 107 packages added. Next first installed at 14.2.18, then raised to 14.2.35 after npm warned 14.2.18 has a security vulnerability.
+- Build: npm run build, exit 0. Final build 3m37s on the first pass, 2m38s on the rebuild. Routes: /, /submissions, /submissions/[id], /submit, /targets, /targets/[id]. First Load JS 96 to 99 kB.
+- Live pages, API on 8001 with temp DB /tmp/ltc-p4.db, web on 3000: / 200, /targets 200, /targets/BIO-001-EGFR-D3 200, /targets/BIO-002-SARSCOV2-S2 200, /targets/BIO-003-PCSK9 200, /submissions 200, /submit 200.
+- Home content: Design proteins, Live leaderboard, BIO-001, BIO-002, BIO-003, Stage 1 lint, Mock.
+- Submit flow: POST /lint passed a 60 aa sequence, GRAVY -0.865, charge -3.0. POST /submissions returned sub_76ca0100b416, status stage3_mock_passed, stage 2 and 3 mock true.
+- Inspector: /submissions/sub_76ca0100b416 200, 28921 bytes. Has Stage 1 lint, Stages 2 and 3, Mock, GRAVY, pLDDT, Rosetta ddG, Epitope contact diagram, No PDB file is present, No verified badge.
+- Submissions table lists the new submission after submit.
+- Sample mode: API killed, /health refused. Home still 200, has Sample, API is down, sample-001. Submissions page still 200, has sample-002.
+- Em dash check: grep for the em dash across the repo, excluding .git, .venv, node_modules, .next, and __pycache__, found none.
+
+## Phase 4 deviations
+
+- First build failed on import paths in the two detail pages. The lib path was wrong in one direction and the components path in the other. Fix: lib is ../../lib/api, components is ../../../components from app/targets/[id] and app/submissions/[id]. Rebuilt.
+- Second build failed because webpack tried to resolve the optional molstar import. Fix: dynamic import with webpackIgnore and a variable module name, so the type checker also passes. Rebuilt.
+- Third build failed on a type error: a re-export from pure.mjs does not bring the name into scope in api.ts. Fix: import the names, then re-export them. Rebuilt.
+- Next 14.2.18 drew an npm security warning. Fix: raised next to 14.2.35 and rebuilt.
+- The Mol* fallback note first rendered only after JS ran, so curl missed it. Fix: MolViewer starts in the unavailable state, so the note is in the served HTML. Rebuilt and re-checked.
+- Builds are slow here, about 2.5 to 3.5 minutes each, mostly type checking and page generation.
+
+## Follow-ups for Phase 5
+
+- Phase 5: wet lab batch export, BLI and SPR ingestion, rate limits, anti-gaming hardening.
+- Before any real claim: fetch the 3 PDB files, record their SHA-256 values, and confirm the BIO-002 and BIO-003 hotspots against the structures.
+- Before production GPU work: pin Boltz-1, Chai-1, Rosetta, and OpenMM container digests and replace the mock workers.
+- The web app has no Mol* installed. Install molstar and wire the viewer to a real PDB file when one is fetched.
+
