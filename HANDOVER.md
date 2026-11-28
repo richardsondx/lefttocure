@@ -248,6 +248,15 @@ What was built:
 - Replace the test admin key with a real secret, and point POST /wetlab/results at a signed webhook from a real lab partner.
 - Move the SQLite store to Postgres and the in-process queue to Redis before any public use.
 
+## Independent check, Phase 5, Nov 28, 04:20 EST
+
+- Moon re-ran pytest: 38 passed in 6.05s, exit 0.
+- Moon re-ran web tests: 10 passed, 0 failed.
+- Moon re-ran the Phase 5 e2e loop: 25 steps, all pass.
+- The loop checked batch clustering, CSV export, BLI promotion, rate limit 429, and daily cap 429.
+- No em dash found in the repo.
+- Phases 1 to 5 are done locally. No push, no deploy, no live lab contact.
+
 ## Follow-ups for Phase 5
 
 ## Independent check, Phase 4, Nov 28, 03:54 EST
